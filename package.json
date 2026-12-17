@@ -1,0 +1,22 @@
+{
+  "name": "lenis-nursery-post-generator",
+  "version": "1.1.0",
+  "description": "Zero-storage FB post caption & batch photo studio for Leni's Nursery (Bicol Region)",
+  "main": "server.js",
+  "scripts": {
+    "build": "node scripts/fetch-bicol-data.js && npm run build:css",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./public/styles.css --watch",
+    "start": "node server.js",
+    "fetch-locations": "node scripts/fetch-bicol-data.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

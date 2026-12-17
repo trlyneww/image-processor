@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nursery">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leni's Nursery — Post Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen bg-base-200 antialiased text-base">
+  <!-- Fresh Sunlit Navbar -->
+  <header class="navbar bg-base-100/90 backdrop-blur border-b border-base-300 sticky top-0 z-30 px-4 sm:px-8 min-h-18">
+    <div class="navbar-start gap-3">
+      <div class="w-10 h-10 rounded-box bg-primary/15 text-primary flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div class="leading-tight">
+        <span class="font-semibold tracking-tight text-lg block">Leni's Nursery</span>
+        <span class="text-sm text-base-content/60 block">Bicol Plant Nursery &middot; Post Studio</span>
+      </div>
+    </div>
+
+    <div class="navbar-end gap-2">
+      <button type="button" id="btnAiSettings" class="btn btn-ghost btn-sm font-normal gap-2 text-base-content/80">
+        <span id="aiStatusDot" class="status status-sm"></span>
+        <span>AI Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace (Vertical Flow) -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-7 pb-28 flex flex-col gap-7">
+    <!-- Top-Level Mode Selector: Schedule vs Record -->
+    <section aria-label="Choose workflow" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <button
+        type="button"
+        id="btnModeSchedule"
+        class="text-left p-5 rounded-box border-2 transition-all cursor-pointer bg-base-100 border-base-300 hover:border-primary/50 flex items-start gap-3.5"
+      >
+        <div class="w-10 h-10 rounded-field bg-primary/12 text-primary flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+            <line x1="16" x2="16" y1="2" y2="6"/>
+            <line x1="8" x2="8" y1="2" y2="6"/>
+            <line x1="3" x2="21" y1="10" y2="10"/>
+            <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-base">Schedule a Delivery</span>
+            <span data-role="active-pill" class="badge badge-sm badge-soft badge-success hidden">Active</span>
+          </div>
+          <p class="text-sm text-base-content/65 mt-0.5 leading-snug">
+            Announce an upcoming route &amp; collect pre-orders (caption only).
+          </p>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        id="btnModeRecord"
+        class="text-left p-5 rounded-box border-2 transition-all cursor-pointer bg-base-100 border-primary shadow-xs flex items-start gap-3.5"
+      >
+        <div class="w-10 h-10 rounded-field bg-primary/12 text-primary flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-base">Record a Delivery</span>
+            <span data-role="active-pill" class="badge badge-sm badge-soft badge-success">Active</span>
+          </div>
+          <p class="text-sm text-base-content/65 mt-0.5 leading-snug">
+            Log completed transactions, stamp photos &amp; generate FB post.
+          </p>
+        </div>
+      </button>
+    </section>
+
+    <!-- WORKSPACE A: SCHEDULE A DELIVERY (Collect Orders, Caption Only) -->
+    <div id="scheduleWorkspace" class="hidden flex-col gap-6">
+      <div class="bg-base-100 border border-base-300 rounded-box shadow-xs p-6 flex flex-col gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <fieldset class="fieldset p-0">
+            <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Scheduled Delivery Date</legend>
+            <input type="date" id="schedDate" class="input w-full bg-base-200/40" />
+            <p class="label text-xs text-base-content/55">Automatically formats as "bukas" or day of the week in Tagalog.</p>
+          </fieldset>
+
+          <fieldset class="fieldset p-0">
+            <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Caption Style</legend>
+            <select id="schedStyle" class="select w-full bg-base-200/40">
+              <option value="random" selected>Random (Detailed or Short)</option>
+              <option value="detailed">Detailed with FOR SALE list</option>
+              <option value="short">Short &amp; Direct</option>
+            </select>
+          </fieldset>
+        </div>
+
+        <!-- Target Delivery Areas -->
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-medium text-base-content/80">Target Delivery Area(s) in Bicol</span>
+            <button type="button" id="btnAddSchedArea" class="btn btn-sm bg-base-200/70 border-base-300">+ Add Area</button>
+          </div>
+          <div id="schedAreasContainer" class="flex flex-col gap-3"></div>
+        </div>
+
+        <!-- Perks Toggles -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1 border-t border-base-300/70">
+          <label class="label cursor-pointer gap-2.5 p-0 pt-3 text-sm text-base-content/85">
+            <input type="checkbox" id="chkSchedFreeDelivery" class="toggle toggle-sm toggle-success" checked />
+            <span>Free delivery</span>
+          </label>
+          <label class="label cursor-pointer gap-2.5 p-0 pt-3 text-sm text-base-content/85">
+            <input type="checkbox" id="chkSchedCOD" class="toggle toggle-sm toggle-success" checked />
+            <span>COD (Cash on Delivery)</span>
+          </label>
+          <label class="label cursor-pointer gap-2.5 p-0 pt-3 text-sm text-base-content/85">
+            <input type="checkbox" id="chkSchedBulkDiscount" class="toggle toggle-sm toggle-success" checked />
+            <span>Freebies &amp; bulk discount</span>
+          </label>
+          <label class="label cursor-pointer gap-2.5 p-0 pt-3 text-sm text-base-content/85">
+            <input type="checkbox" id="chkSchedShortProv" class="toggle toggle-sm toggle-success" checked />
+            <span>Short province</span>
+          </label>
+        </div>
+
+        <!-- Available Plants Checklist -->
+        <div class="flex flex-col gap-3 pt-3 border-t border-base-300/70">
+          <span class="text-sm font-medium text-base-content/80">Plants Available for Sale</span>
+          <div id="schedPlantsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <fieldset class="fieldset p-0">
+          <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Extra Note / Promo (Optional)</legend>
+          <input
+            type="text"
+            id="schedExtraNote"
+            class="input w-full bg-base-200/40"
+            placeholder="e.g. Limited stocks of grafted mango & durian seedlings!"
+          />
+        </fieldset>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" id="btnGenerateSchedule" class="btn btn-primary btn-lg sm:px-8">
+            Generate Schedule Caption
+          </button>
+        </div>
+      </div>
+
+      <!-- Schedule Caption Composer Panel -->
+      <div class="bg-base-100 border border-base-300 rounded-box shadow-xs overflow-hidden">
+        <div class="px-6 py-4 bg-primary/10 border-b border-base-300/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-semibold tracking-tight">Schedule Post Caption</h2>
+            <span id="schedSourceBadge" class="badge badge-sm badge-ghost text-base-content/70">Draft</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnRegenSchedule" class="btn btn-ghost btn-sm font-normal gap-1.5 text-base-content/80">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Regenerate</span>
+            </button>
+            <button type="button" id="btnCopySchedule" class="btn btn-neutral btn-sm gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="schedAiPromptBanner" class="px-6 py-3 bg-base-200/70 border-b border-base-300/80 flex flex-wrap items-center justify-between gap-2 text-sm hidden">
+          <span class="text-base-content/80">Connect a free Gemini API key so AI writes unique, non-repetitive captions every time.</span>
+          <button type="button" id="btnOpenAiFromSched" class="btn btn-sm btn-neutral">Connect Gemini AI</button>
+        </div>
+
+        <div id="schedWarning" class="alert alert-warning text-sm rounded-none border-x-0 border-t-0 hidden"></div>
+
+        <div class="p-5">
+          <textarea
+            id="schedCaptionOutput"
+            rows="12"
+            class="textarea textarea-ghost w-full text-base leading-relaxed focus:outline-none focus:bg-transparent resize-y p-1"
+            placeholder="Choose your delivery date and target area above, then click Generate Schedule Caption."
+          ></textarea>
+        </div>
+        <div class="px-6 py-3 bg-base-200/40 border-t border-base-300/80 flex items-center justify-between text-sm text-base-content/55">
+          <span>No photos needed here — attach your plant-for-sale photos directly on Facebook</span>
+          <span id="schedCharCount" class="font-mono">0 chars</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKSPACE B: RECORD A DELIVERY (Transactions + Photo Stamping) -->
+    <div id="recordWorkspace" class="flex flex-col gap-7">
+    <!-- 1. Builder Section -->
+    <section class="flex flex-col gap-6">
+      <!-- Session Settings Card -->
+      <div class="bg-base-100 border border-base-300 rounded-box shadow-xs">
+        <div class="p-6 flex flex-col gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-end">
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Transaction Date</legend>
+              <input type="date" id="postDate" class="input w-full bg-base-200/40" />
+            </fieldset>
+
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Location &amp; Date Position (All Photos)</legend>
+              <div id="labelPositionGroup" class="join w-full">
+                <button type="button" data-pos="top" class="btn flex-1 join-item bg-base-200/60 border-base-300 text-base-content/80 font-medium">Top</button>
+                <button type="button" data-pos="center" class="btn flex-1 join-item bg-base-200/60 border-base-300 text-base-content/80 font-medium">Center</button>
+                <button type="button" data-pos="bottom" class="btn flex-1 join-item btn-neutral font-medium">Bottom</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+            <label class="label cursor-pointer gap-2.5 p-0 text-sm text-base-content/85">
+              <input type="checkbox" id="chkFreeDelivery" class="toggle toggle-sm toggle-success" />
+              <span>Free delivery</span>
+            </label>
+            <label class="label cursor-pointer gap-2.5 p-0 text-sm text-base-content/85">
+              <input type="checkbox" id="chkLateUpload" class="toggle toggle-sm toggle-success" />
+              <span>Late upload</span>
+            </label>
+            <label class="label cursor-pointer gap-2.5 p-0 text-sm text-base-content/85" id="watermarkToggleWrap">
+              <input type="checkbox" id="chkWatermark" class="toggle toggle-sm toggle-success" />
+              <span>Watermark</span>
+            </label>
+            <label class="label cursor-pointer gap-2.5 p-0 text-sm text-base-content/85">
+              <input type="checkbox" id="chkShortProvince" class="toggle toggle-sm toggle-success" checked />
+              <span>Short province</span>
+            </label>
+            <label class="label cursor-pointer gap-2.5 p-0 text-sm text-base-content/85">
+              <input type="checkbox" id="chkIncludeNoPhoto" class="toggle toggle-sm toggle-success" checked />
+              <span>Include no-photo in caption</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Collapsible Extra Options -->
+        <details class="collapse collapse-arrow border-t border-base-300/80 rounded-none rounded-b-box bg-base-200/30">
+          <summary class="collapse-title min-h-0 py-3.5 px-6 text-sm font-medium text-base-content/70">
+            Seedling highlight note (optional)
+          </summary>
+          <div class="collapse-content px-6 pb-6 pt-1">
+            <fieldset class="fieldset p-0">
+              <legend class="fieldset-legend text-sm font-medium text-base-content/75 pt-0">Plants / seedlings note (optional)</legend>
+              <input
+                type="text"
+                id="plantsNote"
+                class="input w-full bg-base-100"
+                placeholder="Assorted grafted fruit-bearings, garden soil, dwarf coconut..."
+              />
+            </fieldset>
+          </div>
+        </details>
+      </div>
+
+      <!-- Transactions Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-0.5">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-semibold tracking-tight text-base-content">Daily Transactions</h2>
+          <span id="itemCountBadge" class="badge badge-soft badge-success font-mono">1</span>
+        </div>
+        <span class="text-sm text-base-content/55">Use the floating bar below to add more anytime</span>
+      </div>
+
+      <!-- Transactions Stack -->
+      <div id="itemsContainer" class="flex flex-col gap-5"></div>
+
+      <!-- Primary Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+        <div class="flex items-center gap-2 text-sm text-base-content/65">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Processed in your browser &middot; zero server storage</span>
+        </div>
+        <button type="button" id="btnProcess" class="btn btn-primary btn-lg sm:px-8">
+          Process Photos &amp; Generate Caption
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Output Section: Caption & Processed Photos -->
+    <section class="flex flex-col gap-6">
+      <!-- Caption Composer Panel -->
+      <div class="bg-base-100 border border-base-300 rounded-box shadow-xs overflow-hidden">
+        <div class="px-6 py-4 bg-primary/10 border-b border-base-300/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-semibold tracking-tight">Facebook Caption</h2>
+            <span id="captionSourceBadge" class="badge badge-sm badge-ghost text-base-content/70">Draft</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnShuffleCaption" class="btn btn-ghost btn-sm font-normal gap-1.5 text-base-content/80">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Regenerate</span>
+            </button>
+            <button type="button" id="btnCopyCaption" class="btn btn-neutral btn-sm gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="captionWarning" class="alert alert-warning text-sm rounded-none border-x-0 border-t-0 hidden"></div>
+
+        <div class="p-5">
+          <textarea
+            id="captionOutput"
+            rows="10"
+            class="textarea textarea-ghost w-full text-base leading-relaxed focus:outline-none focus:bg-transparent resize-y p-1"
+            placeholder="Click Process Photos & Generate Caption, or hit Regenerate to preview a fresh nursery caption right away."
+          ></textarea>
+        </div>
+        <div class="px-6 py-3 bg-base-200/40 border-t border-base-300/80 flex items-center justify-between text-sm text-base-content/55">
+          <span>Ready to paste into Facebook</span>
+          <span id="captionCharCount" class="font-mono">0 chars</span>
+        </div>
+      </div>
+
+      <!-- Processed Photos Panel -->
+      <div class="bg-base-100 border border-base-300 rounded-box shadow-xs overflow-hidden">
+        <div class="px-6 py-4 bg-primary/10 border-b border-base-300/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-semibold tracking-tight">Processed Photos</h2>
+            <span id="processedCountBadge" class="badge badge-sm badge-ghost font-mono hidden">0</span>
+          </div>
+          <div id="batchDownloadActions" class="flex flex-wrap items-center gap-2 hidden">
+            <button type="button" id="btnDownloadEach" class="btn btn-ghost btn-sm font-normal gap-1.5 text-base-content/80">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              <span>Download Each</span>
+            </button>
+            <button type="button" id="btnDownloadZip" class="btn btn-neutral btn-sm gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              <span>Download All (.zip)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="processedGallery" class="p-5 grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div class="col-span-full py-12 px-4 text-center flex flex-col items-center gap-3 text-base-content/55">
+            <div class="w-12 h-12 rounded-full bg-primary/12 flex items-center justify-center text-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+            </div>
+            <p class="text-sm max-w-sm leading-relaxed">Stamped nursery photos will appear here ready for batch ZIP download—nothing is saved on the server.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- Image Lightbox Modal -->
+  <dialog id="lightboxModal" class="modal">
+    <div class="modal-box max-w-3xl p-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 id="lightboxTitle" class="font-medium text-base truncate">Preview</h3>
+        <form method="dialog">
+          <button class="btn btn-sm btn-circle btn-ghost" aria-label="Close">✕</button>
+        </form>
+      </div>
+      <img id="lightboxImg" src="" alt="Processed preview" class="w-full max-h-[75vh] object-contain rounded-field bg-base-200" />
+      <div class="modal-action mt-4">
+        <a id="lightboxDownload" href="#" download class="btn btn-neutral">Download</a>
+        <form method="dialog">
+          <button class="btn btn-ghost">Close</button>
+        </form>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
+
+  <!-- AI Settings Modal -->
+  <dialog id="aiSettingsModal" class="modal">
+    <div class="modal-box max-w-md">
+      <h3 class="font-semibold text-lg">AI Caption Settings</h3>
+      <p class="text-sm text-base-content/70 mt-1.5 leading-relaxed">
+        Add your free Gemini API key from
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link link-primary font-medium">Google AI Studio</a>
+        so AI generates fresh, unique Taglish &amp; English captions for both Schedule and Record posts.
+      </p>
+
+      <div class="mt-5 flex flex-col gap-4">
+        <label class="label cursor-pointer justify-start gap-3 p-0">
+          <input type="checkbox" id="chkUseAi" class="toggle toggle-sm toggle-success" checked />
+          <span class="text-sm">Use Gemini AI when key is configured</span>
+        </label>
+
+        <fieldset class="fieldset p-0">
+          <legend class="fieldset-legend text-sm font-medium text-base-content/75">Gemini API Key</legend>
+          <input
+            type="password"
+            id="inputApiKey"
+            class="input w-full font-mono"
+            placeholder="AIza..."
+            autocomplete="off"
+          />
+          <p class="label text-xs" id="serverKeyHint">Stored locally in this browser only (never saved on the server).</p>
+        </fieldset>
+      </div>
+
+      <div class="modal-action mt-6">
+        <button type="button" id="btnClearApiKey" class="btn btn-ghost">Clear</button>
+        <button type="button" id="btnSaveAiSettings" class="btn btn-neutral">Save</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
+
+  <!-- Floating Add Transaction Bar (Record mode only) -->
+  <div id="floatingAddBar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)]">
+    <div class="bg-base-100/95 backdrop-blur border border-base-300 shadow-lg rounded-full px-3 py-2 flex items-center gap-2">
+      <span class="text-xs font-medium text-base-content/60 pl-2 hidden sm:inline">Add:</span>
+      <div class="join">
+        <button type="button" id="btnAddDelivery" class="btn btn-sm btn-neutral join-item font-medium">+ Delivery</button>
+        <button type="button" id="btnAddMeetup" class="btn btn-sm bg-base-200/80 border-base-300 join-item font-medium">+ Meet-up</button>
+        <button type="button" id="btnAddPickup" class="btn btn-sm bg-base-200/80 border-base-300 join-item font-medium">+ Pick-up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast toast-end toast-bottom bottom-20 z-50"></div>
+
+  <script src="/zipBuilder.js"></script>
+  <script src="/imageStamper.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

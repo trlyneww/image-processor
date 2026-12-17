@@ -1,0 +1,7 @@
+sample_posts/
+sample_collecting_orders/
+output/
+uploads/
+launch-app.ps1
+.env
+*.log

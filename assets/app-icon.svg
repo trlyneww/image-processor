@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2f8f4e"/>
+      <stop offset="100%" stop-color="#195c32"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8fce9"/>
+      <stop offset="100%" stop-color="#b7efc2"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square badge -->
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="none" stroke="#8be0a2" stroke-opacity="0.35" stroke-width="5"/>
+  <!-- Botanical leaf mark -->
+  <g transform="translate(46 44) scale(6.8)">
+    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" fill="url(#leafGrad)"/>
+    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" fill="none" stroke="#1b6335" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M2 21c0-3 1.85-5.36 5.08-6" fill="none" stroke="#e8fce9" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>
